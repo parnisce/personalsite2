@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react'
 import { CountUp, PageHead, Pills } from './cairn-ui'
 import { useAdmin } from './ctx'
-import { AREAS, activeHabits, bestStreak, categoryOf, doneCount, formatMoney, habitRate, monthName, monthOf } from './life'
+import { AREAS, activeHabits, bestStreak, categoryOf, doneCount, isTransfer, formatMoney, habitRate, monthName, monthOf } from './life'
 import { addDays, shortDate, weekdayIndex } from './store'
 
 const WEEKDAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
@@ -228,7 +228,7 @@ function MoneyInsights() {
     const n = Number(weeks)
     const mondays = lastWeeks(today, n)
     const start = mondays[0]
-    const inRange = life.transactions.filter((t) => t.date >= start && t.date <= today)
+    const inRange = life.transactions.filter((t) => t.date >= start && t.date <= today && !isTransfer(t))
     const perWeek = mondays.map((m) => {
       const end = addDays(m, 6)
       let income = 0

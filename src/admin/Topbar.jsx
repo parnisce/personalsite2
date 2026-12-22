@@ -19,6 +19,8 @@ export const SECTIONS = {
   ],
   money: [
     { id: 'overview', label: 'Overview' },
+    { id: 'monthly', label: 'Monthly' },
+    { id: 'recurring', label: 'Recurring' },
     { id: 'budget', label: 'Budget' },
     { id: 'goals', label: 'Goals' },
   ],

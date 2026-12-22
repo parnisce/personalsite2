@@ -115,10 +115,18 @@ export default function AdminApp({ user, onSignOut }) {
   const newIncome = useCallback(() => setEditing({ kind: 'money', what: 'income' }), [])
   const newAccount = useCallback(() => setEditing({ kind: 'money', what: 'account' }), [])
   const newGoal = useCallback(() => setEditing({ kind: 'money', what: 'goal' }), [])
+  const newTransfer = useCallback(() => setEditing({ kind: 'money', what: 'transfer' }), [])
+  const editTx = useCallback((id) => setEditing({ kind: 'money', what: 'tx', id }), [])
+  const editAccount = useCallback((id) => setEditing({ kind: 'money', what: 'account', id }), [])
   const toggleTimer = useCallback(
     (taskId) => dispatch({ type: state.timer?.taskId === taskId ? 'STOP_TIMER' : 'START_TIMER', taskId }),
     [dispatch, state.timer],
   )
+
+  // Scheduled income and bills post themselves once their date has come.
+  useEffect(() => {
+    lifeDispatch({ type: 'RECUR_RUN', today })
+  }, [today, lifeDispatch])
 
   // N for a new task (when not typing in a field and no editor is open).
   useEffect(() => {
@@ -239,8 +247,8 @@ export default function AdminApp({ user, onSignOut }) {
     })
 
   const ctx = useMemo(
-    () => ({ state, dispatch, today, now, openTask, newTask, newProject, editProject, newRoutine, editRoutine, editCategories, toggleTimer, toast, enquiries, syncStatus, user, onSignOut, life, lifeDispatch, newHabit, editHabit, editEntry, newExpense, newIncome, newAccount, newGoal }),
-    [enquiries, syncStatus, user, onSignOut, state, dispatch, today, now, openTask, newTask, newProject, editProject, newRoutine, editRoutine, editCategories, toggleTimer, toast, life, lifeDispatch, newHabit, editHabit, editEntry, newExpense, newIncome, newAccount, newGoal],
+    () => ({ state, dispatch, today, now, openTask, newTask, newProject, editProject, newRoutine, editRoutine, editCategories, toggleTimer, toast, enquiries, syncStatus, user, onSignOut, life, lifeDispatch, newHabit, editHabit, editEntry, newExpense, newIncome, newAccount, newGoal, newTransfer, editTx, editAccount }),
+    [enquiries, syncStatus, user, onSignOut, state, dispatch, today, now, openTask, newTask, newProject, editProject, newRoutine, editRoutine, editCategories, toggleTimer, toast, life, lifeDispatch, newHabit, editHabit, editEntry, newExpense, newIncome, newAccount, newGoal, newTransfer, editTx, editAccount],
   )
 
   return (
