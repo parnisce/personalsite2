@@ -2981,3 +2981,56 @@ html.logo-away .logo-fallback {
     padding: 20px 16px;
   }
 }
+
+/* Touch screens: bigger tap targets without changing how anything looks. */
+@media (pointer: coarse) {
+  .brand {
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+  }
+
+  .about-links a {
+    padding-block: 10px 12px;
+  }
+
+  .about-links a::after {
+    bottom: 4px;
+  }
+
+  .text-link {
+    display: inline-block;
+    padding-block: 8px;
+  }
+
+  .tc-in {
+    position: relative;
+  }
+
+  .tc-in::before {
+    content: '';
+    position: absolute;
+    inset: -11px;
+  }
+
+  .tc-dots button {
+    height: 40px;
+  }
+
+  .tc-dots button::after {
+    inset: 19px 0;
+  }
+
+  .hero-like {
+    min-height: 44px;
+  }
+}
+
+/* The page never scrolls sideways on a phone. */
+@media (max-width: 700px) {
+  html,
+  body {
+    max-width: 100%;
+    overflow-x: clip;
+  }
+}

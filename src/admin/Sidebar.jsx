@@ -5,6 +5,9 @@ import {
   TbClockHour4,
   TbDownload,
   TbBook,
+  TbBook2,
+  TbChecks,
+  TbCoin,
   TbChartLine,
   TbClipboardCheck,
   TbFileText,
@@ -39,6 +42,9 @@ const NAV = [
   { id: 'today', label: 'Today', Icon: TbSun },
   { id: 'projects', label: 'Projects', Icon: TbFolder },
   { id: 'routines', label: 'Routines', Icon: TbRepeat },
+  { id: 'habits', label: 'Habits', Icon: TbChecks },
+  { id: 'journal', label: 'Journal', Icon: TbBook2 },
+  { id: 'money', label: 'Money', Icon: TbCoin },
   { id: 'insights', label: 'Insights', Icon: TbChartBar },
   { id: 'log', label: 'Log', Icon: TbClockHour4 },
 ]
@@ -100,11 +106,13 @@ function TimerPill() {
 }
 
 export default function Sidebar({ route, collapsed, onToggle, onExport, onImport }) {
-  const { state, today, newTask, newProject, newRoutine, editCategories, enquiries, syncStatus, user, onSignOut } = useAdmin()
+  const { state, today, newTask, newProject, newRoutine, newHabit, newExpense, editCategories, enquiries, syncStatus, user, onSignOut } = useAdmin()
   const week = weekActivity(state, today)
   const catTime = categoryTimeThisWeek(state, today)
   const active = route.name === 'project' ? 'projects' : route.name
   const [open, setOpen] = useState(false) // the full menu on phones and tablets
+  const [peek, setPeek] = useState(false) // a collapsed sidebar opens while the pointer is over it
+  const canPeek = () => collapsed && window.matchMedia('(min-width: 901px)').matches
 
   // The menu closes when you pick a page and when you press Escape.
   useEffect(() => {
@@ -118,7 +126,13 @@ export default function Sidebar({ route, collapsed, onToggle, onExport, onImport
   }, [open])
 
   return (
-    <aside className={`adm-side${collapsed ? ' is-collapsed' : ''}${open ? ' is-open' : ''}`}>
+    <aside
+      className={`adm-side${collapsed && !peek ? ' is-collapsed' : ''}${collapsed && peek ? ' is-peek' : ''}${open ? ' is-open' : ''}`}
+      onMouseEnter={() => canPeek() && setPeek(true)}
+      onMouseLeave={() => setPeek(false)}
+      onFocus={() => canPeek() && setPeek(true)}
+      onBlur={(e) => !e.currentTarget.contains(e.relatedTarget) && setPeek(false)}
+    >
       <div className="adm-side-top">
         <a href="#/projects" className="adm-brand" aria-label="Dashboard">
           <LogoMark size={30} />
@@ -147,6 +161,15 @@ export default function Sidebar({ route, collapsed, onToggle, onExport, onImport
         </button>
         <button type="button" role="menuitem" onClick={newRoutine}>
           New routine
+        </button>
+        <button type="button" role="menuitem" onClick={newHabit}>
+          New habit
+        </button>
+        <button type="button" role="menuitem" onClick={() => (window.location.hash = '#/journal/entries')}>
+          Journal entry
+        </button>
+        <button type="button" role="menuitem" onClick={newExpense}>
+          Add expense
         </button>
       </Menu>
 
