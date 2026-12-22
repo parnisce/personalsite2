@@ -1,5 +1,5 @@
 import { useEffect, useReducer } from 'react'
-import { addDays, toDateStr, uid, weekdayIndex } from './store'
+import { addDays, parseDate, toDateStr, uid, weekdayIndex } from './store'
 
 // Habits, Journal and Money. Kept in their own localStorage key so they never touch the task
 // data, the Supabase sync or the task backups.
@@ -36,12 +36,39 @@ export const EXPENSE_CATEGORIES = [
   { id: 'food', label: 'Groceries', color: '#6cc795' },
   { id: 'eating', label: 'Eating out', color: '#f08a6c' },
   { id: 'transport', label: 'Transport', color: '#4cc2c8' },
+  { id: 'subscriptions', label: 'Subscriptions', color: '#b48cf2' },
   { id: 'software', label: 'Software & tools', color: '#ec87aa' },
+  { id: 'health', label: 'Health', color: '#ff8a7a' },
+  { id: 'education', label: 'Education', color: '#8fd16a' },
   { id: 'fun', label: 'Fun', color: '#f3b143' },
   { id: 'other', label: 'Other', color: '#9aa6c2' },
 ]
-export const INCOME_CATEGORY = { id: 'income', label: 'Income', color: '#6cc98a' }
-export const categoryOf = (id) => EXPENSE_CATEGORIES.find((c) => c.id === id) ?? (id === 'income' ? INCOME_CATEGORY : EXPENSE_CATEGORIES.at(-1))
+export const INCOME_CATEGORIES = [
+  { id: 'salary', label: 'Salary', color: '#6cc98a' },
+  { id: 'freelance', label: 'Freelance', color: '#4cc2c8' },
+  { id: 'business', label: 'Business', color: '#7fa6ff' },
+  { id: 'gift', label: 'Gift', color: '#ec87aa' },
+  { id: 'income', label: 'Other income', color: '#9aa6c2' },
+]
+export const INCOME_CATEGORY = INCOME_CATEGORIES.at(-1)
+export const TRANSFER_CATEGORY = { id: 'transfer', label: 'Transfer', color: '#8aa0b8' }
+export const categoryOf = (id) => EXPENSE_CATEGORIES.find((c) => c.id === id) ?? INCOME_CATEGORIES.find((c) => c.id === id) ?? (id === 'transfer' ? TRANSFER_CATEGORY : EXPENSE_CATEGORIES.at(-1))
+export const isTransfer = (t) => t.category === 'transfer'
+
+export const ACCOUNT_KINDS = [
+  { id: 'bank', label: 'Bank' },
+  { id: 'ewallet', label: 'E-wallet (GCash, Maya)' },
+  { id: 'cash', label: 'Cash' },
+  { id: 'savings', label: 'Savings' },
+  { id: 'card', label: 'Credit card' },
+]
+export const FREQUENCIES = [
+  { id: 'once', label: 'One-time' },
+  { id: 'weekly', label: 'Weekly' },
+  { id: 'biweekly', label: 'Bi-weekly' },
+  { id: 'monthly', label: 'Monthly' },
+]
+export const frequencyLabel = (id) => FREQUENCIES.find((f) => f.id === id)?.label ?? id
 
 const habit = (name, area, extra = {}) => ({ id: uid(), name, area, time: '', target: 7, createdAt: toDateStr(), archived: false, ...extra })
 
@@ -56,12 +83,65 @@ export function initialLife() {
     ],
     checks: {}, // { 'YYYY-MM-DD': [habitId, …] }
     journal: [],
-    accounts: [{ id: uid(), name: 'Everyday', note: 'Main account', opening: 0 }],
+    accounts: [{ id: uid(), name: 'Everyday', note: 'Main account', kind: 'bank', opening: 0 }],
     transactions: [],
+    recurring: [], // repeating income and bills, posted automatically on their dates
     budgets: {}, // { categoryId: monthlyLimit }
     goals: [],
-    currency: '$',
+    currency: '₱',
+    v: 2,
   }
+}
+
+// ---------------------------------------------------------------- repeating money
+
+// The date after `date` for a weekly, bi-weekly or monthly schedule. Monthly keeps the day it
+// started on (the 31st becomes the 28th in February, then the 31st again).
+export function nextDate(date, frequency, anchorDay) {
+  if (frequency === 'weekly') return addDays(date, 7)
+  if (frequency === 'biweekly') return addDays(date, 14)
+  const d = parseDate(date)
+  const daysInNext = new Date(d.getFullYear(), d.getMonth() + 2, 0).getDate()
+  return toDateStr(new Date(d.getFullYear(), d.getMonth() + 1, Math.min(anchorDay ?? d.getDate(), daysInNext)))
+}
+
+// What a schedule comes to in a typical month.
+export const monthlyEquivalent = (amount, frequency) => (frequency === 'weekly' ? (amount * 52) / 12 : frequency === 'biweekly' ? (amount * 26) / 12 : amount)
+
+// Posts every occurrence that has come due. Returns the same state when nothing was due.
+function runRecurring(state, today) {
+  let changed = false
+  const posted = []
+  const recurring = state.recurring.map((r) => {
+    if (!r.active || r.next > today) return r
+    let next = r.next
+    let guard = 0
+    while (next <= today && guard < 400) {
+      posted.push({ id: uid(), accountId: r.accountId, date: next, payee: r.payee, category: r.category, amount: r.kind === 'income' ? r.amount : -r.amount, recurringId: r.id })
+      next = nextDate(next, r.frequency, r.anchor)
+      guard += 1
+    }
+    changed = true
+    return { ...r, next }
+  })
+  return changed ? { ...state, recurring, transactions: [...posted.reverse(), ...state.transactions] } : state
+}
+
+// Occurrences still to come in the next `days` days, soonest first.
+export function upcoming(life, today, days = 30) {
+  const end = addDays(today, days)
+  const list = []
+  for (const r of life.recurring) {
+    if (!r.active) continue
+    let d = r.next
+    let guard = 0
+    while (d <= end && guard < 40) {
+      if (d > today) list.push({ ...r, date: d })
+      d = nextDate(d, r.frequency, r.anchor)
+      guard += 1
+    }
+  }
+  return list.sort((a, b) => (a.date < b.date ? -1 : 1))
 }
 
 // ---------------------------------------------------------------- reducer
@@ -110,6 +190,25 @@ function reducer(state, action) {
       return { ...state, transactions: state.transactions.filter((t) => t.id !== action.id) }
     case 'TX_RESTORE':
       return { ...state, transactions: [action.tx, ...state.transactions] }
+    case 'TX_UPDATE':
+      return { ...state, transactions: state.transactions.map((t) => (t.id === action.tx.id ? action.tx : t)) }
+    case 'ACCOUNT_UPDATE':
+      return { ...state, accounts: state.accounts.map((a) => (a.id === action.account.id ? { ...a, ...action.account } : a)) }
+    case 'TRANSFER_ADD': {
+      const { from, to, amount, date, note } = action
+      const link = uid()
+      const out = { id: uid(), accountId: from, date, payee: note || 'Transfer out', category: 'transfer', amount: -amount, transferId: link }
+      const inn = { id: uid(), accountId: to, date, payee: note || 'Transfer in', category: 'transfer', amount, transferId: link }
+      return { ...state, transactions: [out, inn, ...state.transactions] }
+    }
+    case 'RECUR_ADD':
+      return runRecurring({ ...state, recurring: [...state.recurring, action.item] }, action.today)
+    case 'RECUR_TOGGLE':
+      return { ...state, recurring: state.recurring.map((r) => (r.id === action.id ? { ...r, active: !r.active } : r)) }
+    case 'RECUR_DELETE':
+      return { ...state, recurring: state.recurring.filter((r) => r.id !== action.id) }
+    case 'RECUR_RUN':
+      return runRecurring(state, action.today)
     case 'BUDGET_SET': {
       const budgets = { ...state.budgets }
       if (action.limit > 0) budgets[action.category] = action.limit
@@ -129,10 +228,16 @@ function reducer(state, action) {
   }
 }
 
+// Saved data from before the money tracker was complete: pesos by default, and accounts get a type.
+function migrate(state) {
+  if (state.v >= 2) return state
+  return { ...state, v: 2, currency: !state.currency || state.currency === '$' ? '₱' : state.currency, accounts: (state.accounts ?? []).map((a) => ({ kind: 'bank', ...a })), recurring: state.recurring ?? [] }
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(LIFE_KEY)
-    if (raw) return { ...initialLife(), ...JSON.parse(raw) }
+    if (raw) return { ...initialLife(), ...migrate(JSON.parse(raw)) }
   } catch {
     // Fall through to a fresh start.
   }
@@ -257,7 +362,7 @@ export function monthTotals(life, month) {
   let income = 0
   let spent = 0
   for (const t of life.transactions) {
-    if (monthOf(t.date) !== month) continue
+    if (monthOf(t.date) !== month || isTransfer(t)) continue
     if (t.amount > 0) income += t.amount
     else spent += -t.amount
   }
@@ -267,7 +372,7 @@ export function monthTotals(life, month) {
 export function spendByCategory(life, month) {
   const map = {}
   for (const t of life.transactions) {
-    if (t.amount >= 0 || monthOf(t.date) !== month) continue
+    if (t.amount >= 0 || monthOf(t.date) !== month || isTransfer(t)) continue
     map[t.category] = (map[t.category] ?? 0) + -t.amount
   }
   return map
@@ -282,7 +387,7 @@ export function lastMonths(today, n) {
   })
 }
 
-export function formatMoney(value, currency = '$', { sign = false } = {}) {
+export function formatMoney(value, currency = '₱', { sign = false } = {}) {
   const abs = Math.abs(value)
   const text = abs.toLocaleString('en-US', { minimumFractionDigits: abs % 1 ? 2 : 0, maximumFractionDigits: 2 })
   const prefix = value < 0 ? '−' : sign && value > 0 ? '+' : ''
@@ -290,3 +395,13 @@ export function formatMoney(value, currency = '$', { sign = false } = {}) {
 }
 
 export const monthName = (month, style = 'long') => new Date(`${month}-01T12:00:00`).toLocaleDateString('en-GB', { month: style })
+
+// A spreadsheet-friendly export of the given movements.
+export function toCsv(life, transactions) {
+  const name = (id) => life.accounts.find((a) => a.id === id)?.name ?? ''
+  const cell = (v) => `"${String(v).replace(/"/g, '""')}"`
+  const rows = [['Date', 'Payee', 'Category', 'Account', 'Amount']].concat(
+    [...transactions].sort((a, b) => (a.date < b.date ? -1 : 1)).map((t) => [t.date, t.payee, categoryOf(t.category).label, name(t.accountId), t.amount.toFixed(2)]),
+  )
+  return rows.map((r) => r.map(cell).join(',')).join('\n')
+}

@@ -2656,3 +2656,277 @@ button.cx-card:active {
     font-size: 24px;
   }
 }
+
+/* ================= money tracker ================= */
+.cx-stack {
+  display: grid;
+  gap: 18px;
+  min-width: 0;
+}
+
+.cx-grow {
+  flex: 1;
+}
+
+.cx-select {
+  height: 40px;
+  padding: 0 10px;
+  border-radius: 12px;
+  border: 1px solid var(--line-2);
+  background: #07111d;
+  color: var(--text);
+}
+
+button.cx-account {
+  text-align: left;
+  font: inherit;
+}
+
+.cx-tx-list li {
+  padding: 0;
+}
+
+.cx-tx-open {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  flex: 1;
+  min-width: 0;
+  padding: 10px 8px;
+  border: 0;
+  border-radius: 14px;
+  background: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+
+.cx-tx-open:hover {
+  background: rgba(190, 220, 255, 0.05);
+}
+
+.cx-tx-rep {
+  display: inline;
+  margin-left: 6px;
+  vertical-align: -2px;
+  color: var(--accent);
+  font-size: 14px;
+}
+
+.cx-up {
+  display: grid;
+  gap: 4px;
+  margin-top: 14px;
+}
+
+.cx-up li {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 4px;
+  animation: cx-rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--i) * 50ms + 150ms);
+}
+
+.cx-up li > b {
+  font-size: 14px;
+  white-space: nowrap;
+}
+
+.cx-up li > b.is-in,
+.cx-rec b.is-in,
+.cx-kpi b.is-in {
+  color: var(--green);
+}
+
+.cx-up-date {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 46px;
+  flex-shrink: 0;
+  border-radius: 12px;
+  background: #07111d;
+  line-height: 1.1;
+}
+
+.cx-up-date b {
+  font-size: 17px;
+}
+
+.cx-up-date small {
+  font-size: 10.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cx-up-date.is-in {
+  background: rgba(47, 191, 138, 0.14);
+}
+
+.cx-up-empty {
+  margin-top: 14px;
+}
+
+.cx-monthbar {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.cx-monthbar h2 {
+  min-width: 150px;
+  text-align: center;
+  font-size: 20px;
+  font-weight: 700;
+}
+
+.cx-kpis {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 14px;
+}
+
+.cx-kpis.is-three {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.cx-kpi {
+  display: grid;
+  gap: 4px;
+  padding: 18px 20px;
+}
+
+.cx-kpi small {
+  font-size: 11.5px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--muted);
+}
+
+.cx-kpi b {
+  font-size: 28px;
+  font-weight: 700;
+  letter-spacing: -0.03em;
+}
+
+.cx-kpi b.is-over {
+  color: var(--red);
+}
+
+.cx-kpi span {
+  font-size: 12.5px;
+  color: var(--muted);
+}
+
+.cx-kpi span.is-up {
+  color: var(--green);
+}
+
+.cx-kpi span.is-down {
+  color: var(--red);
+}
+
+.cx-daybars {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: 1fr;
+  align-items: end;
+  gap: 3px;
+  height: 140px;
+  margin-top: 16px;
+}
+
+.cx-daybars i {
+  height: var(--h);
+  border-radius: 4px 4px 2px 2px;
+  background: rgba(0, 229, 255, 0.35);
+  transform-origin: bottom;
+  animation: cx-grow 0.7s var(--ease) both;
+  animation-delay: calc(var(--k) * 14ms + 150ms);
+}
+
+.cx-daybars i.is-today {
+  background: var(--accent);
+}
+
+.cx-budget-row.is-compact {
+  grid-template-columns: 150px minmax(60px, 1fr) auto;
+}
+
+.cx-rec {
+  display: grid;
+  gap: 2px;
+  margin-top: 14px;
+}
+
+.cx-rec li {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 4px;
+  border-top: 1px solid var(--line);
+  animation: cx-rise 0.45s var(--ease) both;
+  animation-delay: calc(var(--i) * 50ms + 150ms);
+}
+
+.cx-rec li:first-child {
+  border-top: 0;
+}
+
+.cx-rec li.is-paused {
+  opacity: 0.5;
+}
+
+.cx-rec li > b {
+  margin-left: auto;
+  padding-right: 6px;
+  white-space: nowrap;
+}
+
+@media (max-width: 1100px) {
+  .cx-kpis {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (max-width: 700px) {
+  .cx-kpis,
+  .cx-kpis.is-three {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  }
+
+  .cx-kpis.is-three {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .cx-kpi b {
+    font-size: 22px;
+  }
+
+  .cx-budget-row.is-compact {
+    grid-template-columns: 1fr auto;
+  }
+
+  .cx-monthbar h2 {
+    min-width: 0;
+    flex: 1;
+  }
+
+  .cx-rec li {
+    flex-wrap: wrap;
+  }
+
+  .cx-rec .cx-tx-main {
+    flex-basis: 100%;
+  }
+
+  .cx-rec li > b {
+    margin-left: 0;
+    margin-right: auto;
+  }
+}
