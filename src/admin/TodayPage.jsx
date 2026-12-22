@@ -4,6 +4,7 @@ import logo from '../assets/logo-sm.webp'
 import { useAdmin } from './ctx'
 import Modal from './Modal'
 import { addDays, dayTotals, entryCategory, formatDuration, loggedStreak, localDay, longDate, priorityRank, routineDueToday, routineTarget, sleepMinutes, topCategory, uid, weekDates } from './store'
+import LifeWidgets from './LifeWidgets'
 import { CategoryDot, DueChip, StatusTag } from './ui'
 
 const plural = (n, word) => `${n} ${word}${n === 1 ? '' : 's'}`
@@ -283,6 +284,8 @@ export default function TodayPage() {
           </p>
         </section>
       </div>
+
+      <LifeWidgets />
 
       <div className="adm-dash-bottom">
         <section className="adm-dcard" aria-label="Tasks">
