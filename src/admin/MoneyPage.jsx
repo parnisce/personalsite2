@@ -515,7 +515,7 @@ function Upcoming() {
           ))}
         </ul>
       ) : (
-        <p className="cx-card-sub cx-up-empty">Nothing scheduled. Add income or an expense and pick Weekly, Bi-weekly or Monthly.</p>
+        <p className="cx-card-sub cx-up-empty">Nothing scheduled. Add income or an expense and pick Everyday, Weekly, Bi-weekly or Monthly.</p>
       )}
     </section>
   )

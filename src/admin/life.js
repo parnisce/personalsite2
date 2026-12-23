@@ -63,7 +63,8 @@ export const ACCOUNT_KINDS = [
   { id: 'card', label: 'Credit card' },
 ]
 export const FREQUENCIES = [
-  { id: 'once', label: 'One-time' },
+  { id: 'once', label: 'Once' },
+  { id: 'daily', label: 'Everyday' },
   { id: 'weekly', label: 'Weekly' },
   { id: 'biweekly', label: 'Bi-weekly' },
   { id: 'monthly', label: 'Monthly' },
@@ -98,6 +99,7 @@ export function initialLife() {
 // The date after `date` for a weekly, bi-weekly or monthly schedule. Monthly keeps the day it
 // started on (the 31st becomes the 28th in February, then the 31st again).
 export function nextDate(date, frequency, anchorDay) {
+  if (frequency === 'daily') return addDays(date, 1)
   if (frequency === 'weekly') return addDays(date, 7)
   if (frequency === 'biweekly') return addDays(date, 14)
   const d = parseDate(date)
@@ -106,7 +108,7 @@ export function nextDate(date, frequency, anchorDay) {
 }
 
 // What a schedule comes to in a typical month.
-export const monthlyEquivalent = (amount, frequency) => (frequency === 'weekly' ? (amount * 52) / 12 : frequency === 'biweekly' ? (amount * 26) / 12 : amount)
+export const monthlyEquivalent = (amount, frequency) => (frequency === 'daily' ? (amount * 365) / 12 : frequency === 'weekly' ? (amount * 52) / 12 : frequency === 'biweekly' ? (amount * 26) / 12 : amount)
 
 // Posts every occurrence that has come due. Returns the same state when nothing was due.
 function runRecurring(state, today) {
@@ -116,7 +118,7 @@ function runRecurring(state, today) {
     if (!r.active || r.next > today) return r
     let next = r.next
     let guard = 0
-    while (next <= today && guard < 400) {
+    while (next <= today && guard < 800) {
       posted.push({ id: uid(), accountId: r.accountId, date: next, payee: r.payee, category: r.category, amount: r.kind === 'income' ? r.amount : -r.amount, recurringId: r.id })
       next = nextDate(next, r.frequency, r.anchor)
       guard += 1
