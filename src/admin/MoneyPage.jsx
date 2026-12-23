@@ -123,16 +123,18 @@ function TransactionModal({ kind: kindProp, tx, onClose }) {
           ))}
         </select>
       </div>
-      <div className="adm-field">
-        <label htmlFor={`${base}-acc`}>{isIncome ? 'Paid into' : 'Paid from'}</label>
-        <select id={`${base}-acc`} value={accountId} onChange={(e) => setAccountId(e.target.value)}>
-          {life.accounts.map((a) => (
-            <option key={a.id} value={a.id}>
-              {a.name}
-            </option>
-          ))}
-        </select>
-      </div>
+      {(!isIncome || editing) && (
+        <div className="adm-field">
+          <label htmlFor={`${base}-acc`}>{isIncome ? 'Paid into' : 'Paid from'}</label>
+          <select id={`${base}-acc`} value={accountId} onChange={(e) => setAccountId(e.target.value)}>
+            {life.accounts.map((a) => (
+              <option key={a.id} value={a.id}>
+                {a.name}
+              </option>
+            ))}
+          </select>
+        </div>
+      )}
       {!editing && (
         <div className="adm-field">
           <label htmlFor={`${base}-freq`}>How often</label>
