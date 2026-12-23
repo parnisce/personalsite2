@@ -234,10 +234,28 @@ function migrate(state) {
   return { ...state, v: 2, currency: !state.currency || state.currency === '$' ? '₱' : state.currency, accounts: (state.accounts ?? []).map((a) => ({ kind: 'bank', ...a })), recurring: state.recurring ?? [] }
 }
 
+// Whatever was saved, every list the screens loop over must be a list.
+function sanitize(state) {
+  const base = initialLife()
+  const list = (v, fallback = []) => (Array.isArray(v) ? v.filter(Boolean) : fallback)
+  return {
+    ...state,
+    habits: list(state.habits),
+    checks: state.checks && typeof state.checks === 'object' && !Array.isArray(state.checks) ? state.checks : {},
+    entries: list(state.entries),
+    accounts: list(state.accounts, base.accounts).length ? list(state.accounts) : base.accounts,
+    transactions: list(state.transactions),
+    goals: list(state.goals),
+    recurring: list(state.recurring).filter((r) => r.next && r.frequency && Number.isFinite(Number(r.amount))),
+    budgets: state.budgets && typeof state.budgets === 'object' && !Array.isArray(state.budgets) ? state.budgets : {},
+    currency: typeof state.currency === 'string' && state.currency ? state.currency : base.currency,
+  }
+}
+
 function load() {
   try {
     const raw = localStorage.getItem(LIFE_KEY)
-    if (raw) return { ...initialLife(), ...migrate(JSON.parse(raw)) }
+    if (raw) return sanitize({ ...initialLife(), ...migrate(JSON.parse(raw) ?? {}) })
   } catch {
     // Fall through to a fresh start.
   }
